@@ -1,1 +1,1252 @@
 
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#502630">
+<title>Wrap Your Niki</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+    font-family: "Century Gothic", "AppleGothic", Futura, sans-serif;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 18px;
+    background: radial-gradient(ellipse at top, #79424a, #48202b);
+    color: #fff4e2;
+}
+
+#nikiWrap {
+    max-width: 650px;
+    margin: auto;
+    background: #502630;
+    color: #fff4e2;
+    border-radius: 18px;
+    padding: 18px;
+    text-align: center;
+}
+
+h1 {
+    font-size: 30px;
+    margin: 8px 0 15px;
+}
+
+h2 {
+    font-size: 19px;
+    margin: 13px 0 7px;
+}
+
+p {
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.gold {
+    color: #e6c286;
+    font-size: 12px;
+}
+
+.scene {
+    background: #e8d8ba;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 12px 0;
+}
+
+.scene svg {
+    display: block;
+    width: 100%;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+button {
+    border: 0;
+    border-radius: 7px;
+    background: #edd3a1;
+    color: #502630;
+    font-weight: bold;
+    padding: 12px 17px;
+    font-size: 13px;
+    cursor: pointer;
+    min-height: 44px;
+}
+
+.choices {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin: 12px 0;
+}
+
+.swatch {
+    padding: 3px;
+    background: #79505b;
+    border: 1px solid #aa7c81;
+    min-width: 0;
+}
+
+.swatch[aria-pressed="true"] {
+    border: 2px solid #ffe4a6;
+    background: #e6c286;
+}
+
+.swatch svg {
+    display: block;
+    width: 100%;
+    height: 34px;
+    border-radius: 3px;
+}
+
+.progress {
+    height: 5px;
+    border-radius: 5px;
+    background: #ffffff20;
+    overflow: hidden;
+    margin: 10px 0;
+}
+
+.progress span {
+    display: block;
+    height: 100%;
+    background: #dfbd82;
+    transition: width .3s;
+}
+
+.alt {
+    background: transparent;
+    color: #e6c286;
+    border: 1px solid #bd9975;
+}
+
+input {
+    font-size: 16px;
+    padding: 12px;
+    background: #fff2db;
+    color: #502630;
+    border-radius: 6px;
+    border: 0;
+    width: 90%;
+    max-width: 250px;
+    margin-bottom: 12px;
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 0;
+    }
+
+    #nikiWrap {
+        min-height: 100vh;
+        border-radius: 0;
+        padding: 18px 12px;
+    }
+
+    h1 {
+        font-size: 26px;
+    }
+
+    .choices {
+        gap: 5px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="nikiWrap"></div>
+
+<script>
+
+(() => {
+
+const root = document.getElementById("nikiWrap");
+
+/* =========================================
+   WRAPPING PAPERS
+========================================= */
+
+const papers = [
+    ["#913648", "", "#e9c78b"],
+    ["#31594b", "", "#e9c78b"],
+    ["#e9dcc0", "", "#a18962"],
+    ["#354a68", "", "#e3d3b1"],
+    ["#be9a71", "", "#f7e8d0"],
+
+    ["#94394b", "stars", "#eac78b"],
+    ["#355b4c", "tree", "#e1c98c"],
+    ["#c8a47a", "snow", "#ffffff"],
+    ["#f5e6d2", "stripe", "#ab414e"],
+    ["#33475d", "snow", "#ece4d7"],
+
+    ["#86414b", "plaid", "#e0b98b"],
+    ["#c3a078", "dots", "#fff0d4"],
+    ["#dfa9b1", "flowers", "#fbebd9"],
+    ["#eaddc4", "diamond", "#9b8468"],
+    ["#365e5f", "ornaments", "#e2c99a"]
+];
+
+/* =========================================
+   RIBBONS
+========================================= */
+
+const ribbons = [
+    "#d9b469",
+    "#872e43",
+    "#42654e",
+    "#f1dfbf",
+    "#b9c3cf",
+    "#b44453",
+    "#d9a1ae",
+    "#354765",
+    "#b38e61",
+    "#b97750"
+];
+
+/* =========================================
+   GAME STEPS
+========================================= */
+
+const titles = [
+    "Choose wrapping paper",
+    "Cut the wrapping paper",
+    "Fold the paper",
+    "Secure with tape",
+    "Choose a ribbon",
+    "Wrap the ribbon",
+    "Tie the bow",
+    "Write the gift tag"
+];
+
+const hints = [
+    "Διάλεξε το χαρτί σου.",
+    "Σύρε το ψαλίδι πάνω στη γραμμή.",
+    "Δίπλωσε τις τέσσερις πλευρές προς τη Niki.",
+    "Τοποθέτησε την ταινία στο κέντρο.",
+    "Διάλεξε κορδέλα.",
+    "Σύρε την κορδέλα γύρω από τη Niki.",
+    "Τράβηξε τις δύο άκρες προς το κέντρο.",
+    "Γράψε σε ποιον ανήκει το δώρο."
+];
+
+let step = 0;
+let paper = 5;
+let ribbon = 0;
+let cut = 0;
+let folds = [false, false, false, false];
+let bows = [false, false];
+let drag = null;
+let tag = "Korn";
+
+function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[c]));
+}
+
+/* =========================================
+   PAPER PATTERNS
+========================================= */
+
+function pattern(p, id) {
+
+    let [base, kind, c] = p;
+    let s = "";
+
+    if (kind === "stars")
+        s = `<path d="M12 2L14 10L22 12L14 14
+        L12 22L10 14L2 12L10 10Z" fill="${c}"/>`;
+
+    if (kind === "tree")
+        s = `<path d="M12 2L5 12H8L2 21H22L16 12H19Z"
+        fill="${c}"/>`;
+
+    if (kind === "snow")
+        s = `<path d="M12 2V22M2 12H22M5 5L19 19M5 19L19 5"
+        stroke="${c}" stroke-width="1.5"/>`;
+
+    if (kind === "stripe")
+        s = `<path d="M-12 0L0 -12M-6 12L12 -6
+        M0 24L24 0M12 36L36 12"
+        stroke="${c}" stroke-width="5"/>`;
+
+    if (kind === "plaid")
+        s = `<path d="M6 0V28M20 0V28M0 6H28M0 20H28"
+        stroke="${c}" stroke-width="4" opacity=".65"/>`;
+
+    if (kind === "dots")
+        s = `<circle cx="7" cy="7" r="2.5" fill="${c}"/>
+        <circle cx="21" cy="21" r="2.5" fill="${c}"/>`;
+
+    if (kind === "flowers")
+        s = `<path d="M12 12C0 0 12 -2 12 12
+        C24 0 26 12 12 12C24 24 12 26 12 12
+        C0 24 -2 12 12 12" fill="${c}"/>`;
+
+    if (kind === "diamond")
+        s = `<path d="M14 2L26 14L14 26L2 14Z"
+        fill="none" stroke="${c}"/>`;
+
+    if (kind === "ornaments")
+        s = `<path d="M12 0V5" stroke="${c}"/>
+        <circle cx="12" cy="12" r="7"
+        fill="none" stroke="${c}"/>`;
+
+    return `
+        <pattern id="${id}"
+        width="28" height="28"
+        patternUnits="userSpaceOnUse">
+
+            <rect width="28" height="28" fill="${base}"/>
+
+            ${s}
+
+            <path d="M2 5l3 1M14 24l3 1M24 9l2 1"
+            stroke="#fff" opacity=".18" stroke-width=".6"/>
+
+        </pattern>`;
+}
+
+/* =========================================
+   NIKI CHARACTER
+========================================= */
+
+function niki(oops = false) {
+
+    return `
+    <g transform="translate(-85 -10)">
+
+        <!-- Blonde hair -->
+
+        <path d="M238 65C228 24 302 24 292 65
+        L293 119Q265 126 237 119Z"
+        fill="#e9c878" stroke="#d3af66" stroke-width="1.2"/>
+
+        <path d="M241 70L241 112M288 70L289 112"
+        stroke="#f8dfa7" stroke-width="2.5"
+        stroke-linecap="round"/>
+
+        <!-- Neck -->
+
+        <rect x="258" y="86" width="14" height="22" rx="4"
+        fill="#f8dfc7" stroke="#49352f" stroke-width="1.5"/>
+
+        ${oops ? `
+
+        <!-- Modest Oops pose -->
+
+        <g transform="translate(0 3)">
+
+            <path d="M256 104Q265 108 274 104
+            Q285 114 278 133Q275 140 279 150
+            Q282 159 275 171L272 201H263
+            L260 173L255 201H246L250 168
+            Q244 157 250 146Q254 138 250 127
+            Q245 112 256 104Z"
+            fill="#f8dfc7" stroke="#49352f" stroke-width="1.5"/>
+
+            <path d="M252 112Q241 123 249 132L278 125
+            M281 114Q290 134 275 154L257 157"
+            stroke="#49352f" stroke-width="15"
+            stroke-linecap="round" fill="none"/>
+
+            <path d="M252 112Q241 123 249 132L278 125
+            M281 114Q290 134 275 154L257 157"
+            stroke="#f8dfc7" stroke-width="12"
+            stroke-linecap="round" fill="none"/>
+
+        </g>
+
+        ` : `
+
+        <!-- Burgundy clothes -->
+
+        <path d="M257 103Q265 113 273 103L285 112
+        L285 148H245V112Z"
+        fill="#92394d" stroke="#49352f" stroke-width="2"/>
+
+        <path d="M245 114L230 138M285 114L300 138
+        M255 148L252 175H244M275 148L278 175H286"
+        stroke="#49352f" stroke-width="4"
+        stroke-linecap="round" fill="none"/>
+
+        `}
+
+        <!-- Ears and face -->
+
+        <ellipse cx="242" cy="73" rx="4" ry="6" fill="#f8dfc7"/>
+        <ellipse cx="288" cy="73" rx="4" ry="6" fill="#f8dfc7"/>
+
+        <ellipse cx="265" cy="69" rx="23" ry="26"
+        fill="#f8dfc7" stroke="#49352f" stroke-width="1.4"/>
+
+        <path d="M241 65Q232 33 263 34Q297 31 289 65
+        Q275 59 258 44Q251 57 241 65Z" fill="#e9c878"/>
+
+        <!-- Green eyes -->
+
+        <circle cx="257" cy="70" r="2" fill="#53734a"/>
+        <circle cx="273" cy="70" r="2" fill="#53734a"/>
+
+        ${oops ? `
+
+        <!-- Blushing expression -->
+
+        <ellipse cx="251" cy="77" rx="6" ry="3"
+        fill="#d78a86" opacity=".7"/>
+
+        <ellipse cx="279" cy="77" rx="6" ry="3"
+        fill="#d78a86" opacity=".7"/>
+
+        <ellipse cx="265" cy="82" rx="3.5" ry="4"
+        fill="#a8625a"/>
+
+        ` : `
+
+        <path d="M259 80Q265 86 271 80"
+        fill="none" stroke="#49352f" stroke-width="1.8"
+        stroke-linecap="round"/>
+
+        `}
+
+    </g>`;
+}
+
+/* =========================================
+   WRAPPING MATERIALS
+========================================= */
+
+function sheet(x, y, w, h) {
+
+    return `
+        <rect x="${x}" y="${y}"
+        width="${w}" height="${h}" rx="2"
+        fill="url(#paper)" stroke="#795342"
+        stroke-opacity=".5"/>
+
+        <rect x="${x}" y="${y}"
+        width="${w}" height="${h}"
+        fill="url(#shade)" opacity=".55"/>
+    `;
+}
+
+function scissors(x, y) {
+
+    return `
+        <g transform="translate(${x} ${y})">
+
+            <path d="M-7 -7L22 0L-7 7"
+            fill="none" stroke="#dad9d2" stroke-width="4"/>
+
+            <circle cx="-13" cy="-8" r="7"
+            fill="none" stroke="#862f45" stroke-width="4"/>
+
+            <circle cx="-13" cy="8" r="7"
+            fill="none" stroke="#862f45" stroke-width="4"/>
+
+        </g>`;
+}
+
+function bow(left, right) {
+
+    const r = ribbons[ribbon];
+
+    return `
+        <g transform="translate(180 153)"
+        stroke="${r}" fill="none" stroke-width="9"
+        stroke-linecap="round">
+
+        ${left ? `
+            <path d="M0 0C-50 -40 -56 21 0 0L-22 27"/>
+        ` : ""}
+
+        ${right ? `
+            <path d="M0 0C50 -40 56 21 0 0L22 27"/>
+        ` : ""}
+
+        <circle r="7" fill="${r}" stroke-width="1"/>
+
+        </g>`;
+}
+
+function wrapped(
+    hasRibbon = false,
+    hasBow = false,
+    hasTag = false
+) {
+
+    const r = ribbons[ribbon];
+
+    return sheet(120, 98, 120, 128)
+
+    + `<path d="M122 105H238M122 219
+    L137 211H223L238 219"
+    stroke="#fff" opacity=".25" fill="none"/>`
+
+    + (hasRibbon ? `
+
+    <rect x="172" y="98" width="16" height="128" fill="${r}"/>
+
+    <rect x="120" y="145" width="120" height="16" fill="${r}"/>
+
+    <rect x="120" y="145" width="120" height="4"
+    fill="#fff" opacity=".25"/>
+
+    ` : "")
+
+    + (hasBow ? bow(true, true) : "")
+
+    + (hasTag ? `
+
+        <g transform="translate(212 181) rotate(12)">
+
+            <rect width="67" height="29" rx="3"
+            fill="#fff3db" stroke="#ae8d64"/>
+
+            <text x="34" y="12" fill="#502630"
+            font-size="8" text-anchor="middle">
+                TO: ${esc(tag.slice(0, 12))}
+            </text>
+
+            <text x="34" y="24" font-size="10"
+            text-anchor="middle" fill="#502630">♡</text>
+
+        </g>
+
+    ` : "");
+}
+
+/* =========================================
+   SCENE
+========================================= */
+
+function scene() {
+
+    let s = `
+
+    <defs>
+
+        ${pattern(papers[paper], "paper")}
+
+        <linearGradient id="shade" x2="0" y2="1">
+            <stop stop-color="#fff" stop-opacity=".2"/>
+            <stop offset="1" stop-color="#251510" stop-opacity=".2"/>
+        </linearGradient>
+
+        <linearGradient id="table" x2="0" y2="1">
+            <stop stop-color="#b88d65"/>
+            <stop offset="1" stop-color="#926643"/>
+        </linearGradient>
+
+    </defs>
+
+    <rect width="360" height="290" fill="#e3d1b3"/>
+
+    <rect x="13" y="13" width="334" height="264" rx="14"
+    fill="url(#table)"/>
+
+    <path d="M20 73H340M20 143H340M20 213H340"
+    stroke="#7d553d" opacity=".17"/>
+
+    <ellipse cx="180" cy="238" rx="80" ry="9"
+    fill="#553624" opacity=".13"/>
+    `;
+
+    /* OOPS SCENE */
+
+    if (step === 9) {
+
+        s += niki(true) + `
+
+        <path d="M38 247L62 224L104 248L126 231
+        L151 257H30Z M211 256L238 226L260 241
+        L296 223L326 256Z"
+        fill="url(#paper)"/>
+
+        <path d="M40 265Q65 243 93 260
+        M248 251Q276 231 314 258"
+        stroke="${ribbons[ribbon]}" stroke-width="6"
+        fill="none"/>
+
+        <g transform="translate(228 26)">
+
+            <path d="M0 0H82Q90 0 90 10V30Q90 40 80 40
+            H22L4 51L9 40Q-4 40 -4 30V10Q-4 0 0 0Z"
+            fill="#fff7e8" stroke="#997a60"/>
+
+            <text x="43" y="25"
+            text-anchor="middle" font-size="18"
+            font-weight="bold" fill="#502630">
+                Oops!
+            </text>
+
+        </g>`;
+
+        return s;
+    }
+
+    /* STEP 1 — PAPER SELECTION */
+
+    if (step === 0) {
+
+        s += sheet(68, 25, 224, 230) + niki();
+
+    }
+
+    /* STEP 2 — CUTTING */
+
+    else if (step === 1) {
+
+        s += sheet(52, 30, 256, 225)
+
+        + `<path d="M68 233H292"
+        stroke="#fff" stroke-dasharray="6 5"
+        stroke-width="2"/>
+
+        <path d="M68 233H${68 + 224 * cut}"
+        stroke="#fff" stroke-width="3"/>`
+
+        + scissors(68 + 224 * cut, 233)
+        + niki();
+    }
+
+    /* STEP 3 — FOLDING */
+
+    else if (step === 2) {
+
+        s += niki();
+
+        const flaps = [
+            [120, 18, 120, 65],
+            [240, 98, 92, 128],
+            [120, 226, 120, 49],
+            [28, 98, 92, 128]
+        ];
+
+        const faces = [
+            "M120 98H240L180 153Z",
+            "M240 98V226L180 153Z",
+            "M120 226H240L180 153Z",
+            "M120 98V226L180 153Z"
+        ];
+
+        flaps.forEach((v, i) => {
+
+            if (folds[i]) {
+
+                s += `<path d="${faces[i]}"
+                fill="url(#paper)" stroke="#fff"
+                stroke-opacity=".35"/>`;
+
+            } else {
+
+                const dx = drag?.kind === "fold" && drag.i === i
+                    ? drag.x - drag.sx : 0;
+
+                const dy = drag?.kind === "fold" && drag.i === i
+                    ? drag.y - drag.sy : 0;
+
+                s += `
+                    <g transform="translate(${dx} ${dy})">
+
+                    ${sheet(...v)}
+
+                    <text x="${v[0] + v[2]/2}"
+                    y="${v[1] + v[3]/2 + 6}"
+                    fill="#fff" stroke="#69432b"
+                    stroke-width=".4" font-size="22"
+                    text-anchor="middle">
+
+                        ${["↓", "←", "↑", "→"][i]}
+
+                    </text>
+                    </g>`;
+            }
+        });
+    }
+
+    /* REMAINING STEPS */
+
+    else {
+
+        s += niki() + wrapped(
+            step === 4 || step >= 6,
+            step >= 7,
+            step === 8
+        );
+
+        /* Tape */
+
+        if (step === 3) {
+
+            let x = drag?.kind === "tape" ? drag.x : 65;
+            let y = drag?.kind === "tape" ? drag.y : 248;
+
+            s += `
+                <path d="M180 98V226"
+                stroke="#fff" stroke-dasharray="5 5"
+                opacity=".7"/>
+
+                <rect x="${x-22}" y="${y-10}"
+                width="44" height="20" rx="3"
+                fill="#f6e5b3" stroke="#ac9065"/>
+
+                <rect x="158" y="144" width="44" height="20"
+                rx="3" fill="none" stroke="#fff"
+                stroke-dasharray="4 4"/>
+            `;
+        }
+
+        /* Ribbon */
+
+        if (step === 5) {
+
+            let x = drag?.kind === "ribbon" ? drag.x : 180;
+            let y = drag?.kind === "ribbon" ? drag.y : 260;
+
+            s += `
+                <rect x="${x-130}" y="${y-8}"
+                width="260" height="16" rx="3"
+                fill="${ribbons[ribbon]}"/>
+
+                <rect x="172" y="98" width="16" height="128"
+                fill="none" stroke="#fff"
+                stroke-dasharray="5 4"/>
+            `;
+        }
+
+        /* Bow */
+
+        if (step === 6) {
+
+            [0, 1].forEach(i => {
+
+                if (!bows[i]) {
+
+                    let x = drag?.kind === "bow" && drag.i === i
+                        ? drag.x : (i === 0 ? 62 : 298);
+
+                    let y = drag?.kind === "bow" && drag.i === i
+                        ? drag.y : 127;
+
+                    s += `
+                        <path d="M180 153Q${i===0?110:250} 70 ${x} ${y}"
+                        stroke="${ribbons[ribbon]}"
+                        stroke-width="10" stroke-linecap="round"
+                        fill="none"/>
+
+                        <circle cx="${x}" cy="${y}" r="12"
+                        fill="${ribbons[ribbon]}" stroke="#fff"
+                        stroke-width="2"/>
+                    `;
+                }
+            });
+
+            s += bow(bows[0], bows[1]);
+        }
+
+        /* Gift tag */
+
+        if (step === 7) {
+
+            s += `
+                <g transform="translate(212 181) rotate(12)">
+
+                    <rect width="67" height="29" rx="3"
+                    fill="#fff3db" stroke="#ae8d64"/>
+
+                    <text id="nwTag" x="34" y="17"
+                    font-size="9" text-anchor="middle"
+                    fill="#502630">
+                        TO: ${esc(tag)}
+                    </text>
+
+                </g>`;
+        }
+    }
+
+    return s;
+}
+
+/* =========================================
+   NEXT STEP
+========================================= */
+
+function advance() {
+    drag = null;
+    step++;
+    render();
+}
+
+/* =========================================
+   GAME INTERFACE
+========================================= */
+
+function render() {
+
+    /* FINAL SCREENS */
+
+    if (step >= 8) {
+
+        root.innerHTML = `
+
+            <h1>${step === 8 ? "Your Christmas gift ♡" : "Oops!"}</h1>
+
+            <div class="scene">
+                <svg viewBox="0 0 360 290">
+                    ${scene()}
+                </svg>
+            </div>
+
+            ${step === 8 ? `
+
+                <p class="gold">NO REFUNDS. NO RETURNS.</p>
+
+                <button id="nwUnwrap">Unwrap Niki</button>
+
+            ` : `
+
+                <button id="nwAgain">Wrap her again ♡</button>
+
+            `}
+        `;
+
+        if (step === 8) {
+
+            root.querySelector("#nwUnwrap").onclick = () => {
+                step = 9;
+                render();
+            };
+
+        } else {
+
+            root.querySelector("#nwAgain").onclick = () => {
+
+                step = 0;
+                folds = [false, false, false, false];
+                bows = [false, false];
+                cut = 0;
+                drag = null;
+                tag = "Korn";
+
+                render();
+            };
+        }
+
+        return;
+    }
+
+    /* MAIN GAME SCREEN */
+
+    root.innerHTML = `
+
+        <h1>Wrap Your Niki</h1>
+
+        <div class="gold">STEP ${step+1} OF 8</div>
+
+        <div class="progress">
+            <span style="width:${step/8*100}%"></span>
+        </div>
+
+        <h2>${titles[step]}</h2>
+
+        <p>${hints[step]}</p>
+
+        <div class="scene">
+
+            <svg id="nwBoard" viewBox="0 0 360 290">
+                ${scene()}
+            </svg>
+
+        </div>
+
+        <div id="nwActions"></div>
+
+        <p id="nwNotice" class="gold"></p>
+
+    `;
+
+    const a = root.querySelector("#nwActions");
+    const svg = root.querySelector("#nwBoard");
+
+    /* PAPER AND RIBBON SELECTORS */
+
+    if (step === 0 || step === 4) {
+
+        let isPaper = step === 0;
+
+        a.innerHTML = `
+
+        <div class="choices">
+
+        ${(isPaper ? papers : ribbons).map((v, i) => `
+
+            <button class="swatch"
+                aria-label="${isPaper ? "Χαρτί" : "Κορδέλα"} ${i+1}"
+                aria-pressed="${i === (isPaper ? paper : ribbon)}"
+                data-i="${i}">
+
+                <svg viewBox="0 0 60 34" preserveAspectRatio="none">
+
+                ${isPaper ? `
+
+                    <defs>
+                        ${pattern(v, "sw"+i)}
+                    </defs>
+
+                    <rect width="60" height="34"
+                    fill="url(#sw${i})"/>
+
+                ` : `
+
+                    <rect width="60" height="34" fill="${v}"/>
+
+                    <path d="M0 7H60" stroke="#fff"
+                    stroke-width="5" opacity=".4"/>
+
+                `}
+
+                </svg>
+
+            </button>
+
+        `).join("")}
+
+        </div>
+
+        <button id="nwNext">
+            Confirm ${isPaper ? "paper" : "ribbon"} →
+        </button>
+        `;
+
+        a.querySelectorAll("[data-i]").forEach(b => {
+
+            b.onclick = () => {
+
+                if (isPaper)
+                    paper = Number(b.dataset.i);
+                else
+                    ribbon = Number(b.dataset.i);
+
+                svg.innerHTML = scene();
+
+                a.querySelectorAll("[data-i]").forEach(el =>
+                    el.setAttribute(
+                        "aria-pressed",
+                        String(el === b)
+                    )
+                );
+            };
+        });
+
+        a.querySelector("#nwNext").onclick = advance;
+
+        return;
+    }
+
+    /* WRITE THE GIFT TAG */
+
+    if (step === 7) {
+
+        a.innerHTML = `
+
+            <input id="nwName"
+            value="${esc(tag)}" maxlength="24"
+            placeholder="To: ...">
+
+            <div>
+                <button id="nwDone">Finish wrapping →</button>
+            </div>
+        `;
+
+        const input = a.querySelector("#nwName");
+
+        input.oninput = () => {
+
+            tag = input.value;
+
+            svg.querySelector("#nwTag").textContent =
+                "TO: " + tag.slice(0,12);
+        };
+
+        a.querySelector("#nwDone").onclick = () => {
+
+            if (!tag.trim()) {
+                input.focus();
+                return;
+            }
+
+            advance();
+        };
+
+        return;
+    }
+
+    /* =====================================
+       DRAG AND DROP — MOBILE & DESKTOP
+    ===================================== */
+
+    const point = e => {
+
+        const matrix = svg.getScreenCTM();
+
+        if (matrix) {
+
+            const p = svg.createSVGPoint();
+
+            p.x = e.clientX;
+            p.y = e.clientY;
+
+            const result = p.matrixTransform(matrix.inverse());
+
+            return [result.x, result.y];
+        }
+
+        const b = svg.getBoundingClientRect();
+
+        return [
+            (e.clientX-b.left)*360/b.width,
+            (e.clientY-b.top)*290/b.height
+        ];
+    };
+
+    const near = (x,y,a,b,r) =>
+        Math.hypot(x-a,y-b)<r;
+
+    svg.onpointerdown = e => {
+
+        let [x,y] = point(e);
+
+        let d = {
+            sx:x,
+            sy:y,
+            x:x,
+            y:y
+        };
+
+        /* Scissors */
+
+        if (step === 1 &&
+            near(x,y,68+224*cut,233,43))
+            d.kind = "cut";
+
+        /* Paper sides */
+
+        if (step === 2) {
+
+            let i =
+                y<95 && x>110 && x<250 ? 0 :
+                x>240 && y>=98 && y<=226 ? 1 :
+                y>=226 && x>110 && x<250 ? 2 :
+                x<120 && y>=98 && y<=226 ? 3 : -1;
+
+            if (i>=0 && !folds[i]) {
+                d.kind = "fold";
+                d.i = i;
+            }
+        }
+
+        /* Tape */
+
+        if (step === 3 && near(x,y,65,248,48))
+            d.kind = "tape";
+
+        /* Ribbon */
+
+        if (step === 5 &&
+            Math.abs(y-260)<37 &&
+            Math.abs(x-180)<140)
+            d.kind = "ribbon";
+
+        /* Bow ends */
+
+        if (step === 6) {
+
+            let i = near(x,y,62,127,45)
+                ? 0
+                : near(x,y,298,127,45)
+                ? 1 : -1;
+
+            if (i>=0 && !bows[i]) {
+                d.kind = "bow";
+                d.i = i;
+            }
+        }
+
+        if (!d.kind) return;
+
+        drag = d;
+
+        svg.setPointerCapture(e.pointerId);
+    };
+
+    svg.onpointermove = e => {
+
+        if (!drag) return;
+
+        let [x,y] = point(e);
+
+        drag.x = x;
+        drag.y = y;
+
+        if (step === 1 && Math.abs(y-233)<32) {
+
+            cut = Math.max(
+                cut,
+                Math.min(1, (x-68)/224)
+            );
+        }
+
+        svg.innerHTML = scene();
+    };
+
+    svg.onpointerup = e => {
+
+        if (!drag) return;
+
+        let [x,y] = point(e);
+
+        const d = drag;
+
+        drag = null;
+
+        /* Complete cutting */
+
+        if (step === 1 && cut>.94) {
+            advance();
+            return;
+        }
+
+        /* Complete folding */
+
+        if (step === 2 &&
+            x>120 && x<240 &&
+            y>95 && y<226 &&
+            Math.hypot(x-d.sx,y-d.sy)>18) {
+
+            folds[d.i] = true;
+
+            if (folds.every(Boolean))
+                advance();
+            else
+                render();
+
+            return;
+        }
+
+        /* Complete tape and ribbon */
+
+        if ((step === 3 || step === 5) &&
+            near(x,y,180,153,65)) {
+
+            advance();
+            return;
+        }
+
+        /* Complete bow */
+
+        if (step === 6 &&
+            near(x,y,180,153,48)) {
+
+            bows[d.i] = true;
+
+            if (bows.every(Boolean))
+                advance();
+            else
+                render();
+
+            return;
+        }
+
+        svg.innerHTML = scene();
+
+        root.querySelector("#nwNotice").textContent =
+            "Δοκίμασε ξανά λίγο πιο κοντά στον στόχο.";
+    };
+
+    svg.onpointercancel = () => {
+
+        drag = null;
+
+        svg.innerHTML = scene();
+    };
+
+    /* Alternative controls */
+
+    a.innerHTML = `
+
+        ${step === 2 ? `
+            <p class="gold">
+                Folded: ${folds.filter(Boolean).length}/4
+            </p>
+        ` : step === 6 ? `
+            <p class="gold">
+                Bow: ${bows.filter(Boolean).length}/2
+            </p>
+        ` : ""}
+
+        <button class="alt" id="nwAlt">
+
+        ${{
+            1:"Cut paper",
+            2:"Fold next side",
+            3:"Place tape",
+            5:"Place ribbon",
+            6:"Tie next end"
+        }[step]}
+
+        </button>
+    `;
+
+    a.querySelector("#nwAlt").onclick = () => {
+
+        if (step === 2) {
+
+            folds[folds.indexOf(false)] = true;
+
+            if (!folds.every(Boolean)) {
+                render();
+                return;
+            }
+        }
+
+        if (step === 6) {
+
+            bows[bows.indexOf(false)] = true;
+
+            if (!bows.every(Boolean)) {
+                render();
+                return;
+            }
+        }
+
+        advance();
+    };
+}
+
+/* =========================================
+   START GAME
+========================================= */
+
+render();
+
+})();
+
+</script>
+
+</body>
+</html>
+
